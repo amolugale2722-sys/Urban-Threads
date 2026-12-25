@@ -5,64 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Urban Threads</title>
 <style>
-  body { margin:0; padding-bottom:80px; font-family:Arial, sans-serif; background:#0f0f14; color:#fff; }
-  header { padding:16px; text-align:center; font-size:24px; font-weight:bold; letter-spacing:3px; }
-  .banner { margin:12px; padding:36px 16px; text-align:center; border-radius:20px; background:linear-gradient(135deg,#ff5a36,#8b2cf5); }
-  .tools { padding:8px 12px; text-align:center; }
-  input { box-sizing:border-box; width:100%; padding:12px 18px; font-size:16px; border:0; border-radius:30px; margin-bottom:10px; }
-  .tools button { background:#23232d; color:#fff; border:0; border-radius:20px; padding:9px 14px; margin:3px; }
-  .tools button.on { background:#ff5a36; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; padding:12px; }
-  .card { background:#fff; color:#111; border-radius:18px; padding:12px; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,.4); }
-  svg { width:100%; height:130px; }
-  path { transition:fill .4s; }
-  h3 { font-size:15px; margin:8px 0; }
-  .dot { width:28px; height:28px; border-radius:50%; border:2px solid #ddd; margin:0 5px; }
-  .dot.on { border:3px solid #ff5a36; }
-  .add { width:100%; margin-top:10px; background:#111; color:#fff; border:0; border-radius:20px; padding:11px; }
+  body { margin:0; padding-bottom:90px; font-family:Arial, sans-serif; background:#0f0f14; color:#fff; text-align:center; }
+  header { padding:18px; font-size:24px; font-weight:bold; letter-spacing:3px; }
+  .banner { margin:12px; padding:30px 16px; border-radius:20px; background:linear-gradient(135deg,#ff5a36,#8b2cf5); }
+  input { box-sizing:border-box; width:92%; padding:12px 18px; font-size:16px; border:0; border-radius:30px; }
+  button { background:#111; color:#fff; border:1px solid #555; border-radius:20px; padding:10px 14px; margin:4px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:12px; }
+  .card { background:#fff; color:#111; border-radius:16px; padding:8px; }
+  .card img { width:100%; height:200px; object-fit:cover; border-radius:12px; }
+  #box { display:none; position:fixed; left:0; right:0; bottom:0; max-height:70%; overflow:auto; background:#fff; color:#111; padding:20px; border-radius:20px 20px 0 0; box-shadow:0 -6px 30px #000; }
+  #open { position:fixed; right:16px; bottom:16px; background:#ff5a36; border:0; font-size:16px; }
 </style>
 </head>
 <body>
 <header>URBAN THREADS</header>
-<div class="banner"><h1>New Collection</h1><p>Pick your style. Pick your colour.</p></div>
-<div class="tools">
-  <input id="search" placeholder="🔍 Search products" oninput="show()">
-  <div id="tabs"></div>
-</div>
-<div class="grid" id="products"></div>
+<div class="banner"><h1>New Collection</h1><p>Jerseys, shirts, pants and T-shirts</p></div>
+<input id="search" placeholder="🔍 Search products" oninput="show()">
+<p><button onclick="pick('All')">All</button><button onclick="pick('Jersey')">Jerseys</button><button onclick="pick('Shirt')">Shirts</button><button onclick="pick('Pants')">Pants</button><button onclick="pick('T-Shirt')">T-Shirts</button></p>
+<div class="grid" id="list"></div>
+<button id="open" onclick="showCart()"></button>
+<div id="box"></div>
 <script>
-const shapes = {
-  Jersey:"M30 8H40Q50 28 60 8H70Q68 32 80 40V92H20V40Q32 32 30 8Z",
-  Pants:"M28 8H72L78 92H57L50 40L43 92H22Z",
-  "T-Shirt":"M30 10L10 22L18 40L28 35V90H72V35L82 40L90 22L70 10Q50 28 30 10Z"
-};
-const products = [
-  { name:"Sports Jersey", type:"Jersey", price:499, colors:["#1565ff","#e53935"], sel:0 },
-  { name:"Cargo Pants", type:"Pants", price:899, colors:["#6b7040","#b59b72"], sel:0 },
-  { name:"Cotton T-Shirt", type:"T-Shirt", price:349, colors:["#111111","#00a884"], sel:0 },
-  { name:"Track Pants", type:"Pants", price:599, colors:["#23395d","#777777"], sel:0 }
-];
+const items = [];
+[["Jersey","jersey",499],["Shirt","shirt",699],["Pants","pants",899],["T-Shirt","tshirt",399]].forEach(([type,file,price]) => {
+  for (let n = 1; n <= 4; n++) items.push({ name:type + " " + n, type:type, file:file + n, price:price });
+});
 let category = "All";
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem("cart2")) || []; } catch (e) {}
+const box = document.getElementById("box");
+
+function nextPhoto(img) {
+  const types = ["jpg","jpeg","JPEG","png","PNG"];
+  const k = Number(img.dataset.k || 0);
+  if (k < types.length) { img.dataset.k = k + 1; img.src = img.dataset.file + "." + types[k]; }
+  else img.replaceWith("Photo coming soon");
+}
 function pick(c) { category = c; show(); }
-function setColor(i, c) { products[i].sel = c; show(); }
-function add(i) { alert("Cart is loading, try again"); }
 function show() {
-  document.getElementById("tabs").innerHTML = ["All","Jersey","Pants","T-Shirt"].map(c =>
-    `<button class="${c === category ? "on" : ""}" onclick="pick('${c}')">${c}</button>`).join("");
   const text = document.getElementById("search").value.toLowerCase();
-  document.getElementById("products").innerHTML = products.map((p, i) => {
+  document.getElementById("list").innerHTML = items.map((p, i) => {
     if ((category !== "All" && p.type !== category) || !p.name.toLowerCase().includes(text)) return "";
-    return `<div class="card">
-      <svg viewBox="0 0 100 100"><path d="${shapes[p.type]}" fill="${p.colors[p.sel]}"/></svg>
-      <h3>${p.name}</h3>
-      <p><b>₹${p.price}</b></p>
-      ${p.colors.map((c, n) => `<button class="dot ${n === p.sel ? "on" : ""}" style="background:${c}" onclick="setColor(${i},${n})"></button>`).join("")}
-      <button class="add" onclick="add(${i})">Add to Cart</button>
-    </div>`;
+    return `<div class="card"><img src="${p.file}.JPG" data-file="${p.file}" onerror="nextPhoto(this)">
+      <h3>${p.name}</h3><p>₹${p.price}</p><button onclick="chooseSize(${i})">Add to Cart</button></div>`;
   }).join("") || "<p>No products found</p>";
 }
+function chooseSize(i) {
+  box.innerHTML = "<h3>Select size</h3>" + ["S","M","L","XL"].map(s => `<button onclick="addItem(${i},'${s}')">${s}</button>`).join("") +
+    `<br><button onclick="closeBox()">Close</button>`;
+  box.style.display = "block";
+}
+function addItem(i, size) { cart.push({ name:items[i].name, price:items[i].price, size:size }); save(); showCart(); }
+function removeItem(n) { cart.splice(n, 1); save(); showCart(); }
+function closeBox() { box.style.display = "none"; }
+function save() {
+  try { localStorage.setItem("cart2", JSON.stringify(cart)); } catch (e) {}
+  document.getElementById("open").textContent = "🛒 Cart (" + cart.length + ")";
+}
+function showCart() {
+  const total = cart.reduce((sum, c) => sum + c.price, 0);
+  box.innerHTML = "<h3>Your Cart</h3>" +
+    (cart.map((c, n) => `<p>${c.name} (${c.size}) ₹${c.price} <button onclick="removeItem(${n})">Remove</button></p>`).join("") || "<p>Cart is empty</p>") +
+    `<h3>Total: ₹${total}</h3><button onclick="closeBox()">Close</button>`;
+  box.style.display = "block";
+}
+save();
 show();
 </script>
-<script src="cart.js"></script>
 </body>
 </html>
