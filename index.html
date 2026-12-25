@@ -36,7 +36,7 @@ try { cart = JSON.parse(localStorage.getItem("cart2")) || []; } catch (e) {}
 const box = document.getElementById("box");
 
 function nextPhoto(img) {
-  const types = ["jpg","jpeg","JPEG","png","PNG"];
+  const types = ["JPG.jpg","jpg.jpg","jpg","jpeg","JPEG","png","PNG"];
   const k = Number(img.dataset.k || 0);
   if (k < types.length) { img.dataset.k = k + 1; img.src = img.dataset.file + "." + types[k]; }
   else img.replaceWith("Photo coming soon");
