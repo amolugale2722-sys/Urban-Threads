@@ -46,7 +46,7 @@ function show() {
   const text = document.getElementById("search").value.toLowerCase();
   document.getElementById("list").innerHTML = items.map((p, i) => {
     if ((category !== "All" && p.type !== category) || !p.name.toLowerCase().includes(text)) return "";
-    return `<div class="card"><img src="${p.file}.JPG" data-file="${p.file}" onerror="nextPhoto(this)">
+        return `<div class="card"><img src="${p.file}.JPG.JPG" data-file="${p.file}" onerror="nextPhoto(this)">
       <h3>${p.name}</h3><p>₹${p.price}</p><button onclick="chooseSize(${i})">Add to Cart</button></div>`;
   }).join("") || "<p>No products found</p>";
 }
