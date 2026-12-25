@@ -5,33 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Urban Threads</title>
 <style>
-  body { margin:0; font-family:Arial, sans-serif; background:#f5f5f5; }
-  header { background:#111; color:#fff; padding:16px; text-align:center; }
-  .banner { background:#ff5a36; color:#fff; padding:32px 16px; text-align:center; }
+  body { margin:0; padding-bottom:80px; font-family:Arial, sans-serif; background:#0f0f14; color:#fff; }
+  header { padding:16px; text-align:center; font-size:24px; font-weight:bold; letter-spacing:3px; }
+  .banner { margin:12px; padding:36px 16px; text-align:center; border-radius:20px; background:linear-gradient(135deg,#ff5a36,#8b2cf5); }
+  .tools { padding:8px 12px; text-align:center; }
+  input { box-sizing:border-box; width:100%; padding:12px 18px; font-size:16px; border:0; border-radius:30px; margin-bottom:10px; }
+  .tools button { background:#23232d; color:#fff; border:0; border-radius:20px; padding:9px 14px; margin:3px; }
+  .tools button.on { background:#ff5a36; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; padding:12px; }
-  .card { background:#fff; border-radius:10px; padding:12px; text-align:center; }
-  .pic { font-size:64px; }
-  button { background:#111; color:#fff; border:0; border-radius:6px; padding:10px 14px; }
+  .card { background:#fff; color:#111; border-radius:18px; padding:12px; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,.4); }
+  svg { width:100%; height:130px; }
+  path { transition:fill .4s; }
+  h3 { font-size:15px; margin:8px 0; }
+  .dot { width:28px; height:28px; border-radius:50%; border:2px solid #ddd; margin:0 5px; }
+  .dot.on { border:3px solid #ff5a36; }
+  .add { width:100%; margin-top:10px; background:#111; color:#fff; border:0; border-radius:20px; padding:11px; }
 </style>
 </head>
 <body>
-<header><h1>Urban Threads</h1></header>
-<div class="banner"><h2>New Collection</h2><p>Jerseys, pants and more</p></div>
+<header>URBAN THREADS</header>
+<div class="banner"><h1>New Collection</h1><p>Pick your style. Pick your colour.</p></div>
+<div class="tools">
+  <input id="search" placeholder="🔍 Search products" oninput="show()">
+  <div id="tabs"></div>
+</div>
 <div class="grid" id="products"></div>
 <script>
+const shapes = {
+  Jersey:"M30 8H40Q50 28 60 8H70Q68 32 80 40V92H20V40Q32 32 30 8Z",
+  Pants:"M28 8H72L78 92H57L50 40L43 92H22Z",
+  "T-Shirt":"M30 10L10 22L18 40L28 35V90H72V35L82 40L90 22L70 10Q50 28 30 10Z"
+};
 const products = [
-  { name:"Sports Jersey", price:499, icon:"🎽" },
-  { name:"Cargo Pants", price:899, icon:"👖" },
-  { name:"Cotton T-Shirt", price:349, icon:"👕" },
-  { name:"Track Pants", price:599, icon:"👖" }
+  { name:"Sports Jersey", type:"Jersey", price:499, colors:["#1565ff","#e53935"], sel:0 },
+  { name:"Cargo Pants", type:"Pants", price:899, colors:["#6b7040","#b59b72"], sel:0 },
+  { name:"Cotton T-Shirt", type:"T-Shirt", price:349, colors:["#111111","#00a884"], sel:0 },
+  { name:"Track Pants", type:"Pants", price:599, colors:["#23395d","#777777"], sel:0 }
 ];
-document.getElementById("products").innerHTML = products.map(p => `
-  <div class="card">
-    <div class="pic">${p.icon}</div>
-    <h3>${p.name}</h3>
-    <p>₹${p.price}</p>
-    <button onclick="alert('Cart coming soon!')">Add to Cart</button>
-  </div>`).join("");
+let category = "All";
+function pick(c) { category = c; show(); }
+function setColor(i, c) { products[i].sel = c; show(); }
+function add(i) { alert("Cart is loading, try again"); }
+function show() {
+  document.getElementById("tabs").innerHTML = ["All","Jersey","Pants","T-Shirt"].map(c =>
+    `<button class="${c === category ? "on" : ""}" onclick="pick('${c}')">${c}</button>`).join("");
+  const text = document.getElementById("search").value.toLowerCase();
+  document.getElementById("products").innerHTML = products.map((p, i) => {
+    if ((category !== "All" && p.type !== category) || !p.name.toLowerCase().includes(text)) return "";
+    return `<div class="card">
+      <svg viewBox="0 0 100 100"><path d="${shapes[p.type]}" fill="${p.colors[p.sel]}"/></svg>
+      <h3>${p.name}</h3>
+      <p><b>₹${p.price}</b></p>
+      ${p.colors.map((c, n) => `<button class="dot ${n === p.sel ? "on" : ""}" style="background:${c}" onclick="setColor(${i},${n})"></button>`).join("")}
+      <button class="add" onclick="add(${i})">Add to Cart</button>
+    </div>`;
+  }).join("") || "<p>No products found</p>";
+}
+show();
 </script>
+<script src="cart.js"></script>
 </body>
 </html>
