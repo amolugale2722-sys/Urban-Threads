@@ -86,6 +86,42 @@ function showCart() {
 }
 save();
 show();
+  function showCart() {
+  const total = cart.reduce((sum, c) => sum + c.price, 0);
+  box.innerHTML = "<h3>Your Cart</h3>" +
+    (cart.map((c, n) => `<p>${c.name} (${c.size}) ₹${c.price} <button onclick="removeItem(${n})">Remove</button></p>`).join("") || "<p>Cart is empty</p>") +
+    `<h3>Total: ₹${total}</h3>` +
+    (cart.length ? `<button onclick="checkout()">Checkout</button>` : "") +
+    `<button onclick="closeBox()">Close</button>`;
+  box.style.display = "block";
+}
+function checkout() {
+  box.innerHTML = `<h3>Delivery Details</h3>
+    <input id="cname" placeholder="Full name"><br><br>
+    <input id="cphone" type="tel" placeholder="10-digit mobile number"><br><br>
+    <input id="caddr" placeholder="Full address with PIN code">
+    <p>Payment: <b>Cash on Delivery</b></p>
+    <button onclick="placeOrder()">Place Order</button><button onclick="showCart()">Back</button>`;
+}
+function placeOrder() {
+  const name = document.getElementById("cname").value.trim();
+  const phone = document.getElementById("cphone").value.trim();
+  const address = document.getElementById("caddr").value.trim();
+  if (!name || !/^\d{10}$/.test(phone) || !address) {
+    alert("Please enter your name, a 10-digit number and address");
+    return;
+  }
+  const order = { id:"UT" + Date.now().toString().slice(-6), name, phone, address, items:cart, total:cart.reduce((s, c) => s + c.price, 0) };
+  try {
+    const orders = JSON.parse(localStorage.getItem("orders")) || [];
+    orders.push(order);
+    localStorage.setItem("orders", JSON.stringify(orders));
+  } catch (e) {}
+  cart = [];
+  save();
+  box.innerHTML = `<h2>✅ Order Placed!</h2><p>Order ID: <b>${order.id}</b></p><p>Total: ₹${order.total}</p><button onclick="closeBox()">Continue Shopping</button>`;
+}
+
 </script>
 </body>
 </html>
