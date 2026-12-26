@@ -121,6 +121,52 @@ function placeOrder() {
   save();
   box.innerHTML = `<h2>✅ Order Placed!</h2><p>Order ID: <b>${order.id}</b></p><p>Total: ₹${order.total}</p><button onclick="closeBox()">Continue Shopping</button>`;
 }
+const oldShow = show;
+show = function () {
+  oldShow();
+  document.querySelectorAll(".card").forEach(card => {
+    const i = card.querySelector("button").getAttribute("onclick").match(/\d+/)[0];
+    card.insertAdjacentHTML("beforeend", `<button style="background:#b8894d" onclick="chooseSize(${i},true)">Buy Now</button>`);
+  });
+};
+function chooseSize(i, buy) {
+  box.innerHTML = "<h3>Select size</h3>" + ["S","M","L","XL"].map(s => `<button onclick="pickSize(${i},'${s}',${!!buy})">${s}</button>`).join("") +
+    `<br><button onclick="closeBox()">Close</button>`;
+  box.style.display = "block";
+}
+function pickSize(i, size, buy) {
+  cart.push({ name:items[i].name, price:items[i].price, size:size });
+  save();
+  buy ? checkout() : showCart();
+}
+function showCart() {
+  const total = cart.reduce((s, c) => s + c.price, 0);
+  box.innerHTML = "<h3>Your Cart</h3>" +
+    (cart.map((c, n) => `<p>${c.name} (${c.size}) ₹${c.price} <button onclick="removeItem(${n})">Remove</button></p>`).join("") || "<p>Cart is empty</p>") +
+    `<h3>Total: ₹${total}</h3>` + (cart.length ? `<button onclick="checkout()">Checkout</button>` : "") +
+    `<button onclick="closeBox()">Close</button>`;
+  box.style.display = "block";
+}
+function checkout() {
+  const total = cart.reduce((s, c) => s + c.price, 0);
+  box.innerHTML = `<h3>Delivery Details</h3><p>Total: ₹${total} (Cash on Delivery)</p>
+    <input id="cname" placeholder="Full name"><br><br>
+    <input id="cphone" type="tel" placeholder="10-digit mobile number"><br><br>
+    <input id="caddr" placeholder="Address with PIN code"><br><br>
+    <button onclick="placeOrder()">Place Order</button><button onclick="showCart()">Back</button>`;
+  box.style.display = "block";
+}
+function placeOrder() {
+  const name = document.getElementById("cname").value.trim();
+  const phone = document.getElementById("cphone").value.trim();
+  const address = document.getElementById("caddr").value.trim();
+  if (!name || !/^\d{10}$/.test(phone) || !address) { alert("Enter name, 10-digit number and address"); return; }
+  const id = "UT" + Date.now().toString().slice(-6);
+  cart = [];
+  save();
+  box.innerHTML = `<h2>✅ Order Placed!</h2><p>Order ID: <b>${id}</b></p><button onclick="closeBox()">Continue Shopping</button>`;
+}
+show();
 
 </script>
 </body>
