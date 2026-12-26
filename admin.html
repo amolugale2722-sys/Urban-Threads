@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Urban Threads Admin</title>
+<style>
+  body { font-family:Arial, sans-serif; background:#f6f3ee; margin:0; padding:16px; text-align:center; }
+  input, button { font-size:16px; padding:12px; border-radius:12px; margin:5px; border:1px solid #ccc; }
+  button { background:#111; color:#fff; }
+  .order { background:#fff; border-radius:16px; padding:14px; margin:12px 0; text-align:left; line-height:1.6; white-space:pre-line; }
+</style>
+</head>
+<body>
+<h2>Admin: Orders</h2>
+<div id="login">
+  <input id="email" value="admin@urbanthreads.com"><br>
+  <input id="pass" type="password" placeholder="Password"><br>
+  <button onclick="login()">Login</button>
+</div>
+<div id="orders"></div>
+<script>
+const KEY = "AIzaSyAReU5EYSeDdGGqXzN0Q7FbCtdT7A8SjaI";
+const DB = "https://urban-threads-199c0-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+async function login() {
+  const res = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + KEY, {
+    method:"POST", headers:{ "Content-Type":"application/json" },
+    body:JSON.stringify({ email:document.getElementById("email").value.trim(), password:document.getElementById("pass").value, returnSecureToken:true }) });
+  const user = await res.json();
+  if (!res.ok) { alert("Wrong email or password"); return; }
+  const r = await fetch(DB + "/orders.json?auth=" + user.idToken);
+  if (!r.ok) { alert("Cannot read orders. Check the database rules."); return; }
+  const list = Object.values(await r.json() || {}).reverse();
+  document.getElementById("login").style.display = "none";
+  const box = document.getElementById("orders");
+  box.textContent = list.length ? "Total orders: " + list.length : "No orders yet";
+  list.forEach(o => {
+    const d = document.createElement("div");
+    d.className = "order";
+    d.textContent = `Order: ${o.id}\nDate: ${o.date}\nName: ${o.name}\nPhone: ${o.phone}\nAddress: ${o.address}\nItems: ${o.items}\nTotal: ₹${o.total}`;
+    box.appendChild(d);
+  });
+}
+</script>
+</body>
+</html>
