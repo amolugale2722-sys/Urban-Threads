@@ -206,6 +206,53 @@ async function placeOrder() {
   tshirt4:"Men Italia Print Oversized Polo"
 })[p.file] || p.name; });
 show();
+const info = {
+  Shirt:"Cotton blend · Full sleeves · Regular fit · Machine wash",
+  Pants:"Denim / cotton · Full length · Comfortable fit · Machine wash",
+  Jersey:"Polyester · Half sleeves · Breathable · Machine wash",
+  "T-Shirt":"Cotton · Half sleeves · Oversized fit · Machine wash"
+};
+const view = document.createElement("div");
+view.style.cssText = "display:none;position:fixed;inset:0;overflow:auto;background:#f6f3ee;z-index:5;padding:16px 16px 60px";
+document.body.append(view);
+let angle = 0, lastX = null;
+
+function openView(i) {
+  const p = items[i];
+  const front = document.querySelector(`#list img[data-file="${p.file}"]`).src;
+  const face = "position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:16px;overflow:hidden";
+  const pic = "width:100%;height:100%;object-fit:contain;pointer-events:none";
+  angle = 0;
+  view.innerHTML = `<button onclick="closeView()">← Back</button>
+    <div id="stage" style="width:260px;height:340px;margin:12px auto;perspective:900px;touch-action:none">
+      <div id="spin" style="position:relative;width:100%;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d">
+        <div style="${face}"><img src="${front}" style="${pic}"></div>
+        <div style="${face};transform:rotateY(180deg)"><img src="${p.file}back.JPG.JPG" data-file="${p.file}back" onerror="nextPhoto(this)" style="${pic}"></div>
+      </div>
+    </div>
+    <p>👆 Swipe to rotate</p>
+    <button onclick="rotate(360)">Spin 360°</button>
+    <h2>${p.name}</h2><h3>₹${p.price}</h3>
+    <p>${info[p.type]}</p><p>Sizes: S, M, L, XL · Cash on Delivery</p>
+    <button onclick="closeView();chooseSize(${i})">Add to Cart</button>
+    <button onclick="closeView();chooseSize(${i},true)">Buy Now</button>`;
+  view.style.display = "block";
+  const stage = document.getElementById("stage");
+  stage.onpointerdown = e => { lastX = e.clientX; stage.setPointerCapture(e.pointerId); };
+  stage.onpointermove = e => { if (lastX === null) return; turn(e.clientX - lastX, "none"); lastX = e.clientX; };
+  stage.onpointerup = stage.onpointercancel = () => lastX = null;
+}
+function turn(deg, time) {
+  angle += deg;
+  const s = document.getElementById("spin");
+  s.style.transition = time;
+  s.style.transform = `rotateY(${angle}deg)`;
+}
+function rotate(deg) { turn(deg, "transform 2s"); }
+function closeView() { view.style.display = "none"; }
+document.getElementById("list").addEventListener("click", e => {
+  if (e.target.tagName === "IMG") openView(items.findIndex(p => p.file === e.target.dataset.file));
+});
 
 </script>
 </body>
