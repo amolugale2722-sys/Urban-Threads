@@ -186,6 +186,26 @@ async function placeOrder() {
   save();
   box.innerHTML = `<h2>✅ Order Placed!</h2><p>Order ID: <b>${id}</b></p><button onclick="closeBox()">Continue Shopping</button>`;
 }
+  items.forEach(p => { p.name = ({
+  shirt1:"Men Slim Fit Checkered Casual Shirt",
+  shirt2:"Men Regular Fit Beige Flannel Shirt",
+  shirt3:"Men White Checked Cotton Shirt",
+  shirt4:"Men Solid Coffee Brown Casual Shirt",
+  pants1:"Men Loose Fit Washed Black Jeans",
+  pants2:"Men Wide Leg Faded Blue Jeans",
+  pants3:"Men Regular Fit Casual Trousers",
+  pants4:"Men Relaxed Fit Comfort Pants",
+  jersey1:"Men Maroon Heritage Collar Jersey",
+  jersey2:"Men Cream Printed Retro Jersey",
+  jersey3:"Argentina Floral Print Football Jersey",
+  jersey4:"Portugal Graphic Print Football Jersey",
+  tshirt1:"Men Oversized Racing Print T-Shirt",
+  tshirt2:"Men Black Sporty Polo T-Shirt",
+  tshirt3:"Men Zip Collar Printed Polo T-Shirt",
+  tshirt4:"Men Italia Print Oversized Polo"
+})[p.file] || p.name; });
+show();
+
 </script>
 </body>
 </html>
